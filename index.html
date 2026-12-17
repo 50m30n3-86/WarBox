@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WarBox — Menu, Hangar & Combat Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #101318;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+    #viewport { width: 100%; height: 100%; position: relative; }
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(12, 16, 22, 0.84);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .screen-overlay.hidden { display: none; }
+    .panel {
+      width: 100%;
+      max-width: 520px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .panel-title { font-size: 18px; font-weight: 700; }
+    .panel-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+    .hangar-layout {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+    .hangar-layout.hidden { display: none; }
+    .hangar-top, .hangar-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hangar-card {
+      background: rgba(22, 27, 34, 0.9);
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      pointer-events: auto;
+      font-size: 12px;
+      max-width: 320px;
+    }
+    .module-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .module-item {
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+    .hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hud.hidden, .controls-pad.hidden, .bottom-hud.hidden { display: none; }
+    .box {
+      background: rgba(20, 25, 33, 0.88);
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button, select {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #3b424c;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    button.primary {
+      background: #238636;
+      border-color: #2ea043;
+      font-weight: 600;
+    }
+    button.active-toggle {
+      background: #1f6feb;
+      border-color: #388bfd;
+    }
+    .bottom-hud {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .log {
+      background: rgba(20, 25, 33, 0.88);
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #c9d1d9;
+      max-height: 110px;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+    .controls-pad {
+      position: absolute;
+      bottom: 130px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .pad-group {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      gap: 4px;
+      pointer-events: auto;
+    }
+    .pad-btn {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: rgba(33, 38, 45, 0.9);
+    }
+    #vision-blackout {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: #05070a;
+      pointer-events: none;
+      display: none;
+    }
+    #vision-blackout.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="vision-blackout"></div>
+
+  <!-- Главное меню -->
+  <div id="main-menu" class="screen-overlay">
+    <div class="panel">
+      <div class="panel-title">WarBox — Главное меню</div>
+      <div class="panel-row">
+        <span>Кампания:</span>
+        <select id="campaign-select"></select>
+        <span>Миссия:</span>
+        <select id="mission-select"></select>
+      </div>
+      <div class="panel-row">
+        <span>Режим камер (до боя):</span>
+        <button id="btn-mode-3p" class="active-toggle">3-е лицо</button>
+        <button id="btn-mode-cmd">От командира</button>
+      </div>
+      <div class="panel-row">
+        <button class="primary" id="btn-start-battle">В бой</button>
+        <button id="btn-open-hangar">Ангар</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ангар -->
+  <div id="hangar-screen" class="hangar-layout hidden">
+    <div class="hangar-top">
+      <div class="hangar-card">
+        <div><strong>Ангар</strong> — тяни сцену для осмотра</div>
+        <div class="panel-row" style="margin-top:8px;">
+          <select id="hangar-unit-select"></select>
+          <button id="btn-hangar-xray">Рентген: ВЫКЛ</button>
+        </div>
+        <div id="hangar-unit-info" style="margin-top:6px; color:#8b949e;"></div>
+        <div id="hangar-modules-list" class="module-list"></div>
+      </div>
+      <div class="hangar-card">
+        <div class="panel-row">
+          <button class="primary" id="btn-hangar-battle">В бой</button>
+          <button id="btn-hangar-menu">В меню</button>
+        </div>
+      </div>
+    </div>
+    <div class="hangar-bottom"></div>
+  </div>
+
+  <!-- Боевой HUD -->
+  <div class="hud hidden" id="combat-hud">
+    <div class="box">
+      <button id="btn-load">Перезапуск</button>
+      <button id="btn-back-menu">Меню</button>
+    </div>
+    <div class="box">
+      <button id="btn-fire">Выстрел</button>
+      <button id="btn-camera-cycle">Камера</button>
+      <button id="btn-center-gun" style="display:none;">Центр орудия</button>
+      <button id="btn-export-state">Снимок State (P2P)</button>
+    </div>
+  </div>
+
+  <div class="controls-pad hidden" id="combat-pad">
+    <div class="pad-group">
+      <div></div>
+      <button class="pad-btn" data-cmd="move_fwd">▲</button>
+      <div></div>
+      <button class="pad-btn" data-cmd="turn_left">◄</button>
+      <button class="pad-btn" data-cmd="move_back">▼</button>
+      <button class="pad-btn" data-cmd="turn_right">►</button>
+    </div>
+    <div class="pad-group">
+      <div></div>
+      <button class="pad-btn" data-cmd="gun_up">Вверх</button>
+      <div></div>
+      <button class="pad-btn" data-cmd="turret_left">Башня ◄</button>
+      <button class="pad-btn" data-cmd="gun_down">Вниз</button>
+      <button class="pad-btn" data-cmd="turret_right">Башня ►</button>
+    </div>
+  </div>
+
+  <div class="bottom-hud hidden" id="combat-log-wrap">
+    <div class="log" id="log">Инициализация WarBox...</div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module" src="./engine/main.js"></script>
+</body>
+</html>
