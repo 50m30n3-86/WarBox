@@ -32,45 +32,20 @@ export class AssetLoader {
     return data;
   }
 
-  async loadJsonWithLegacyFallback(primaryUrl, legacyUrl) {
-    try {
-      return await this.loadJson(primaryUrl);
-    } catch (primaryErr) {
-      if (!legacyUrl) throw primaryErr;
-      try {
-        return await this.loadJson(legacyUrl);
-      } catch (_) {
-        throw primaryErr;
-      }
-    }
-  }
-
   async loadCampaignsIndex() {
-    return this.loadJsonWithLegacyFallback(
-      `${this.campaignsDir}/index.json`,
-      "./campaigns/index.json"
-    );
+    return this.loadJson(`${this.campaignsDir}/index.json`);
   }
 
   async loadCampaign(campaignId) {
-    return this.loadJsonWithLegacyFallback(
-      `${this.campaignsDir}/${campaignId}/campaign.json`,
-      `./campaigns/${campaignId}/campaign.json`
-    );
+    return this.loadJson(`${this.campaignsDir}/${campaignId}/campaign.json`);
   }
 
   async loadMission(campaignId, missionFile) {
-    return this.loadJsonWithLegacyFallback(
-      `${this.campaignsDir}/${campaignId}/missions/${missionFile}`,
-      `./campaigns/${campaignId}/missions/${missionFile}`
-    );
+    return this.loadJson(`${this.campaignsDir}/${campaignId}/missions/${missionFile}`);
   }
 
   async loadCampaignWeapon(campaignId, weaponId) {
-    return this.loadJsonWithLegacyFallback(
-      `${this.campaignsDir}/${campaignId}/weapons/${weaponId}.json`,
-      `./campaigns/${campaignId}/weapons/${weaponId}.json`
-    );
+    return this.loadJson(`${this.campaignsDir}/${campaignId}/weapons/${weaponId}.json`);
   }
 
   async loadMap(mapId) {
