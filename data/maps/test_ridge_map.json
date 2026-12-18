@@ -1,0 +1,7 @@
+{
+  "id": "test_ridge_map",
+  "name": "Хребет (тест)",
+  "visual": {
+    "type": "procedural"
+  }
+}
