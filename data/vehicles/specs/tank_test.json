@@ -1,0 +1,19 @@
+{
+  "id": "tank_test",
+  "name": "Тестовый танк",
+  "kind": "tank",
+  "visual": {
+    "type": "glb",
+    "file": "tank_test.gltf",
+    "teamVariants": {
+      "blue": {
+        "file": "tank_test.gltf",
+        "texture": "tank_blue.png"
+      },
+      "red": {
+        "file": "tank_test.gltf",
+        "texture": "tank_red.png"
+      }
+    }
+  }
+}

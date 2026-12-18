@@ -1,0 +1,19 @@
+{
+  "id": "aircraft_test",
+  "name": "Тестовый самолёт",
+  "kind": "aircraft",
+  "visual": {
+    "type": "glb",
+    "file": "aircraft_test.gltf",
+    "teamVariants": {
+      "blue": {
+        "file": "aircraft_test.gltf",
+        "texture": "plane_blue.png"
+      },
+      "red": {
+        "file": "aircraft_test.gltf",
+        "texture": "plane_red.png"
+      }
+    }
+  }
+}
