@@ -1,0 +1,9 @@
+{
+  "campaigns": [
+    {
+      "id": "test_campaign_01",
+      "title": "Тестовая кампания — Проба пера",
+      "entryFile": "campaign.json"
+    }
+  ]
+}
