@@ -1,0 +1,131 @@
+{
+  "campaign_id": "test_campaign_01",
+  "campaign_title": "Тестовая кампания — Проба пера",
+  "mapId": "test_ridge_map",
+  "mission": {
+    "id": "mission_01_ridge_skirmish",
+    "title": "Миссия 1: Стычка у хребта",
+    "description": "Тестовая миссия с моделями танка и самолёта, 4 текстурами (2 для танков, 2 для самолётов) и запуском за обе стороны.",
+    "supports_dual_side_play": true,
+    "playable_sides": [
+      "blue",
+      "red"
+    ],
+    "default_side": "blue",
+    "objective": "Уничтожить ключевые цели противника и удержать контрольный сектор.",
+    "sides": {
+      "blue": {
+        "team_name": "Синие",
+        "textures": {
+          "tank": "tank_blue.png",
+          "aircraft": "plane_blue.png"
+        },
+        "spawn_point": {
+          "x": -120.0,
+          "y": 0.0,
+          "z": -150.0,
+          "yaw": 45.0
+        },
+        "units": [
+          {
+            "id": "blue_tank_1",
+            "unitId": "tank_test",
+            "kind": "tank",
+            "team": "blue",
+            "role": "player_or_escort_tank",
+            "pos": [
+              -120.0,
+              0.0,
+              -150.0
+            ],
+            "visual": {
+              "type": "glb",
+              "file": "tank_test.gltf",
+              "texture": "tank_blue.png"
+            }
+          },
+          {
+            "id": "blue_plane_1",
+            "unitId": "aircraft_test",
+            "kind": "aircraft",
+            "team": "blue",
+            "role": "cas_aircraft",
+            "pos": [
+              -150.0,
+              45.0,
+              -180.0
+            ],
+            "visual": {
+              "type": "glb",
+              "file": "aircraft_test.gltf",
+              "texture": "plane_blue.png"
+            }
+          }
+        ],
+        "win_condition": "Destroy red_command_tank or capture ridge_zone"
+      },
+      "red": {
+        "team_name": "Красные",
+        "textures": {
+          "tank": "tank_red.png",
+          "aircraft": "plane_red.png"
+        },
+        "spawn_point": {
+          "x": 120.0,
+          "y": 0.0,
+          "z": 150.0,
+          "yaw": -135.0
+        },
+        "units": [
+          {
+            "id": "red_command_tank",
+            "unitId": "tank_test",
+            "kind": "tank",
+            "team": "red",
+            "role": "player_or_defense_tank",
+            "pos": [
+              120.0,
+              0.0,
+              150.0
+            ],
+            "visual": {
+              "type": "glb",
+              "file": "tank_test.gltf",
+              "texture": "tank_red.png"
+            }
+          },
+          {
+            "id": "red_plane_1",
+            "unitId": "aircraft_test",
+            "kind": "aircraft",
+            "team": "red",
+            "role": "interceptor_aircraft",
+            "pos": [
+              150.0,
+              45.0,
+              180.0
+            ],
+            "visual": {
+              "type": "glb",
+              "file": "aircraft_test.gltf",
+              "texture": "plane_red.png"
+            }
+          }
+        ],
+        "win_condition": "Destroy blue_tank_1 or repel blue assault for 120s"
+      }
+    },
+    "control_points": [
+      {
+        "id": "ridge_zone",
+        "label": "Высота 104",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "radius": 35.0
+      }
+    ]
+  }
+}
