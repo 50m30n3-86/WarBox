@@ -1,0 +1,8 @@
+{
+  "id": "test_campaign_01",
+  "title": "Тестовая кампания — Проба пера",
+  "description": "Тестовая кампания с поддержкой запуска за обе стороны (blue и red) и 4 текстурами.",
+  "missions": [
+    "campaign_mission_01.json"
+  ]
+}
